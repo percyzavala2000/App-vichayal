@@ -1,42 +1,62 @@
-import React from 'react';
+import React, {
+  useEffect,
+  useState,
+} from 'react';
 
 import {
   View,
   Text,
   Button,
   StyleSheet,
+  ActivityIndicator,
 } from 'react-native';
 
 import {useAuthStore} from '@store/authStore';
 
+import {profileApi} from '../api/profileApi';
+
 export function ProfileScreen() {
-  const usuario = useAuthStore(
-    state => state.usuario,
-  );
-
-  const agricultorId = useAuthStore(
-    state => state.agricultorId,
-  );
-
   const logout = useAuthStore(
     state => state.logout,
   );
 
-  const handleLogout = () => {
-  console.log('ANTES LOGOUT');
+  const [loading, setLoading] =
+    useState(true);
 
-  logout();
+  const [profile, setProfile] =
+    useState<any>(null);
 
-  console.log('DESPUES LOGOUT');
-};
-const isAuthenticated = useAuthStore(
-  state => state.isAuthenticated,
-);
+  useEffect(() => {
+    loadProfile();
+  }, []);
 
-console.log(
-  'PROFILE AUTH:',
-  isAuthenticated,
-);
+  const loadProfile = async () => {
+    try {
+      const data =
+        await profileApi.me();
+
+      console.log(
+        'PROFILE',
+        data,
+      );
+
+      setProfile(data);
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator
+          size="large"
+        />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
@@ -44,34 +64,44 @@ console.log(
         Mi Perfil
       </Text>
 
-      <Text style={styles.label}>
-        Usuario:
+      <Text>
+        Cuenta ID:
+        {' '}
+        {profile?.cuentaId}
       </Text>
 
-      <Text style={styles.value}>
-        {usuario}
-      </Text>
-
-      <Text style={styles.label}>
+      <Text>
         Agricultor ID:
+        {' '}
+        {profile?.agricultorId}
       </Text>
 
-      <Text style={styles.value}>
-        {agricultorId}
+      <Text>
+        Usuario:
+        {' '}
+        {profile?.usuario}
       </Text>
 
-      <View style={styles.spacing} />
+      <View
+        style={{height: 30}}
+      />
 
       <Button
         title="Cerrar sesión"
         color="#D32F2F"
-        onPress={handleLogout}
+        onPress={logout}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  center: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
   container: {
     flex: 1,
     padding: 24,
@@ -81,22 +111,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '700',
-    marginBottom: 30,
-    textAlign: 'center',
-  },
-
-  label: {
-    fontSize: 14,
-    fontWeight: '600',
-    marginTop: 10,
-  },
-
-  value: {
-    fontSize: 18,
-    marginTop: 4,
-  },
-
-  spacing: {
-    height: 40,
+    marginBottom: 20,
   },
 });
