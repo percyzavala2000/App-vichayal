@@ -52,44 +52,37 @@ export const useAuthStore = create<AuthState>((set) => ({
     });
   },
 
-  restoreSession: () => {
-    const accessToken =
-      storage.getString('accessToken');
+ restoreSession: () => {
+  const accessToken = storage.getString('accessToken');
+  const refreshToken = storage.getString('refreshToken');
+  const usuario = storage.getString('usuario');
+  const agricultorId = storage.getNumber('agricultorId');
 
-    const refreshToken =
-      storage.getString('refreshToken');
-
-    const usuario =
-      storage.getString('usuario');
-
-    const agricultorId =
-      storage.getNumber('agricultorId');
-
-    if (
-      accessToken &&
-      refreshToken &&
-      usuario &&
-      agricultorId
-    ) {
-      set({
-        accessToken,
-        refreshToken,
-        agricultorId,
-        usuario,
-        isAuthenticated: true,
-        isLoading: false,
-      });
-    } else {
-      set({
-        accessToken: null,
-        refreshToken: null,
-        agricultorId: null,
-        usuario: null,
-        isAuthenticated: false,
-        isLoading: false,
-      });
-    }
-  },
+  if (
+    accessToken &&
+    refreshToken &&
+    usuario &&
+    agricultorId !== undefined
+  ) {
+    set({
+      accessToken,
+      refreshToken,
+      agricultorId,
+      usuario,
+      isAuthenticated: true,
+      isLoading: false,
+    });
+  } else {
+    set({
+      accessToken: null,
+      refreshToken: null,
+      agricultorId: null,
+      usuario: null,
+      isAuthenticated: false,
+      isLoading: false,
+    });
+  }
+},
 
   logout: () => {
     storage.clearAll();
