@@ -1,20 +1,34 @@
 import {axiosClient} from '@core/api/axiosClient';
 
-import {
-  LoginRequest,
-  LoginResponse,
-} from '../types/auth.types';
+interface LoginRequest {
+  usuario: string;
+  password: string;
+}
 
 export const authApi = {
   async login(
-    data: LoginRequest,
-  ): Promise<LoginResponse> {
-    const response =
+    request: LoginRequest,
+  ) {
+    const {data} =
       await axiosClient.post(
         '/api/v1/auth/login',
-        data,
+        request,
       );
 
-    return response.data;
+    return data;
+  },
+
+  async refresh(
+    refreshToken: string,
+  ) {
+    const {data} =
+      await axiosClient.post(
+        '/api/v1/auth/refresh',
+        {
+          refreshToken,
+        },
+      );
+
+    return data;
   },
 };

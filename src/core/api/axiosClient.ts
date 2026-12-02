@@ -3,6 +3,9 @@ import axios from 'axios';
 import {ENV} from '@core/config/env';
 import {storage} from '@core/storage/mmkv';
 
+import {setupInterceptors}
+  from './interceptors';
+
 export const axiosClient = axios.create({
   baseURL: ENV.API_URL,
   headers: {
@@ -34,4 +37,8 @@ axiosClient.interceptors.request.use(
     return config;
   },
   error => Promise.reject(error),
+);
+
+setupInterceptors(
+  axiosClient,
 );

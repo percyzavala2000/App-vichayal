@@ -48,10 +48,11 @@ export function LoginScreen() {
       setLoading(true);
 
       const response =
-        await authApi.login({
-          usuario,
-          password,
-        });
+  await authApi.login({
+        usuario,
+        password,
+  }
+  );
 
       setSession(
         response.accessToken,
